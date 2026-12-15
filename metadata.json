@@ -1,0 +1,6 @@
+{
+  "name": "Axen",
+  "description": "Aplikasi latihan kekuatan, pelacakan progres, dan asisten kebugaran berbasis AI untuk mencatat sesi latihan, rencana latihan, dan rekor pribadi.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

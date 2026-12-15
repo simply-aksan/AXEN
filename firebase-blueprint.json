@@ -1,0 +1,357 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Individual strength trainee profile, goals, unit preferences, and optional body metrics.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase Auth UID matching the document path."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User preferred display name."
+        },
+        "experienceLevel": {
+          "type": "string",
+          "enum": ["BEGINNER", "INTERMEDIATE", "ADVANCED"],
+          "description": "Self-reported strength training experience level."
+        },
+        "trainingGoal": {
+          "type": "string",
+          "enum": ["STRENGTH", "HYPERTROPHY", "GENERAL_FITNESS", "CONSISTENCY", "CUSTOM"],
+          "description": "Primary training goal chosen by the user."
+        },
+        "customGoal": {
+          "type": "string",
+          "description": "Optional user-defined goal description."
+        },
+        "preferredUnit": {
+          "type": "string",
+          "enum": ["KG", "LB"],
+          "description": "Preferred weight unit for display and logging."
+        },
+        "weeklyTargetDays": {
+          "type": "integer",
+          "description": "Target training sessions per week (1 to 7)."
+        },
+        "bodyWeightKg": {
+          "type": "number",
+          "description": "Optional user body weight in kilograms."
+        },
+        "heightCm": {
+          "type": "number",
+          "description": "Optional user height in centimeters."
+        },
+        "darkThemeEnabled": {
+          "type": "boolean",
+          "description": "Whether dark mode is preferred."
+        },
+        "onboardingDone": {
+          "type": "boolean",
+          "description": "Whether initial profile onboarding is completed."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was created (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was last updated (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "experienceLevel",
+        "trainingGoal",
+        "preferredUnit",
+        "weeklyTargetDays",
+        "darkThemeEnabled",
+        "onboardingDone",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "WorkoutTemplate": {
+      "title": "Workout Template",
+      "description": "Reusable planned workout template owned by a user, independent from completed session history.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "name": {
+          "type": "string",
+          "description": "Template title (e.g., Upper Body A)."
+        },
+        "description": {
+          "type": "string",
+          "description": "Optional focus notes for the template."
+        },
+        "scheduledDays": {
+          "type": "array",
+          "description": "Optional weekly schedule day codes (SEN, SEL, RAB, KAM, JUM, SAB, MIN)."
+        },
+        "exercises": {
+          "type": "array",
+          "description": "Ordered planned exercises with target sets, rep range, and rest duration."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp at creation (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp at last update (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "name",
+        "description",
+        "scheduledDays",
+        "exercises",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "WorkoutSession": {
+      "title": "Workout Session",
+      "description": "Actual logged workout session snapshot including exercises and completed sets.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "title": {
+          "type": "string",
+          "description": "Session name."
+        },
+        "sourceTemplateId": {
+          "type": "string",
+          "description": "Optional template ID this session was started from."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["ACTIVE", "PAUSED", "COMPLETED"],
+          "description": "Lifecycle status of the session. COMPLETED is terminal."
+        },
+        "durationSeconds": {
+          "type": "integer",
+          "description": "Elapsed active training duration in seconds."
+        },
+        "totalVolumeKg": {
+          "type": "number",
+          "description": "Sum of weightKg * reps for all completed sets."
+        },
+        "completedSetsCount": {
+          "type": "integer",
+          "description": "Total completed sets in the session."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Optional session reflection notes."
+        },
+        "exercises": {
+          "type": "array",
+          "description": "Snapshot of exercises and sets recorded during this session."
+        },
+        "startedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the session began."
+        },
+        "finishedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Optional server timestamp when the session was completed."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp at creation (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp at last update (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "sourceTemplateId",
+        "status",
+        "durationSeconds",
+        "totalVolumeKg",
+        "completedSetsCount",
+        "notes",
+        "exercises",
+        "startedAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PersonalRecord": {
+      "title": "Personal Record",
+      "description": "Exercise-specific personal records distinguishing heaviest load, best repetition set, and estimated 1RM.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "exerciseId": {
+          "type": "string",
+          "description": "Stable identifier of the exercise."
+        },
+        "exerciseName": {
+          "type": "string",
+          "description": "Display name of the exercise."
+        },
+        "heaviestWeightKg": {
+          "type": "number",
+          "description": "Heaviest completed weight recorded in kilograms."
+        },
+        "heaviestReps": {
+          "type": "integer",
+          "description": "Repetitions achieved at the heaviest weight."
+        },
+        "mostRepsWeightKg": {
+          "type": "number",
+          "description": "Weight used during the highest repetition set."
+        },
+        "mostRepsCount": {
+          "type": "integer",
+          "description": "Most repetitions achieved in a single set."
+        },
+        "estimatedOneRmKg": {
+          "type": "number",
+          "description": "Estimated 1RM calculated via Epley formula (explicitly labeled as estimate)."
+        },
+        "sessionId": {
+          "type": "string",
+          "description": "ID of the workout session where this record was last updated."
+        },
+        "achievedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the latest PR was achieved."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp at creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp at last update."
+        }
+      },
+      "required": [
+        "userId",
+        "exerciseId",
+        "exerciseName",
+        "heaviestWeightKg",
+        "heaviestReps",
+        "mostRepsWeightKg",
+        "mostRepsCount",
+        "estimatedOneRmKg",
+        "sessionId",
+        "achievedAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CustomExercise": {
+      "title": "Custom Exercise",
+      "description": "User-created exercise added to their personal exercise library.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "name": {
+          "type": "string",
+          "description": "Exercise name."
+        },
+        "aliases": {
+          "type": "array",
+          "description": "Alternative names for search."
+        },
+        "primaryMuscle": {
+          "type": "string",
+          "enum": ["CHEST", "BACK", "SHOULDERS", "ARMS", "LEGS", "CORE", "FULL_BODY"],
+          "description": "Primary muscle group targeted."
+        },
+        "equipment": {
+          "type": "string",
+          "enum": ["BARBELL", "DUMBBELL", "MACHINE", "CABLE", "BODYWEIGHT", "KETTLEBELL", "OTHER"],
+          "description": "Primary equipment required."
+        },
+        "movementPattern": {
+          "type": "string",
+          "enum": ["PUSH", "PULL", "SQUAT", "HINGE", "CARRY", "CORE", "ISOLATION"],
+          "description": "Primary movement pattern."
+        },
+        "description": {
+          "type": "string",
+          "description": "Concise educational technique cues."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp at creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp at update."
+        }
+      },
+      "required": [
+        "userId",
+        "name",
+        "aliases",
+        "primaryMuscle",
+        "equipment",
+        "movementPattern",
+        "description",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User training profile and preferences, strictly owned by userId."
+    },
+    "/users/{userId}/templates/{templateId}": {
+      "schema": { "$ref": "#/entities/WorkoutTemplate" },
+      "description": "Reusable workout templates owned by userId."
+    },
+    "/users/{userId}/sessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/WorkoutSession" },
+      "description": "Active, paused, and completed workout session records owned by userId."
+    },
+    "/users/{userId}/personalRecords/{exerciseId}": {
+      "schema": { "$ref": "#/entities/PersonalRecord" },
+      "description": "Exercise personal records and estimated 1RM summaries owned by userId."
+    },
+    "/users/{userId}/customExercises/{exerciseId}": {
+      "schema": { "$ref": "#/entities/CustomExercise" },
+      "description": "User-authored custom exercises owned by userId."
+    }
+  }
+}
