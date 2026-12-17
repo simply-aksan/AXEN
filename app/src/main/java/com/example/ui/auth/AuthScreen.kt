@@ -1,7 +1,6 @@
 package com.example.ui.auth
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -17,15 +16,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.FitnessCenter
-import androidx.compose.material.icons.filled.Insights
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -42,21 +36,23 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.credentials.CredentialManager
-import com.example.R
 import com.example.core.attemptAutoSignIn
 import com.example.core.onGoogleSignInClicked
+import com.example.ui.components.AxenAssets
+import com.example.ui.components.AxenErrorBanner
+import com.example.ui.components.AxenPhoto
+import com.example.ui.theme.AxenObsidian
+import com.example.ui.theme.AxenOnVolt
+import com.example.ui.theme.AxenVolt
 import com.example.ui.theme.JetBrainsMonoFamily
 
 @Composable
@@ -83,152 +79,100 @@ fun AuthScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
+            .background(AxenObsidian)
     ) {
+        // Full-bleed high-fashion editorial strength portrait
+        AxenPhoto(
+            resId = AxenAssets.authHero,
+            contentDescription = "Atlet kekuatan AXEN",
+            contentScale = ContentScale.Crop,
+            alignment = Alignment.TopCenter,
+            modifier = Modifier.fillMaxSize()
+        )
+
+        // Dramatic obsidian bottom scrim for crisp typography legibility
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.verticalGradient(
+                        0.0f to AxenObsidian.copy(alpha = 0.25f),
+                        0.45f to AxenObsidian.copy(alpha = 0.45f),
+                        0.72f to AxenObsidian.copy(alpha = 0.92f),
+                        1.0f to AxenObsidian
+                    )
+                )
+        )
+
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .statusBarsPadding()
                 .navigationBarsPadding()
-                .verticalScroll(rememberScrollState())
                 .padding(horizontal = 24.dp, vertical = 20.dp),
+            verticalArrangement = Arrangement.SpaceBetween,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
+            // Top Minimalist Editorial Wordmark
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .widthIn(max = 560.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Surface(
+                    color = AxenObsidian.copy(alpha = 0.72f),
+                    shape = RoundedCornerShape(999.dp),
+                    border = BorderStroke(1.dp, Color.White.copy(alpha = 0.16f))
+                ) {
+                    Text(
+                        text = "AXEN",
+                        style = MaterialTheme.typography.titleMedium.copy(
+                            fontFamily = JetBrainsMonoFamily,
+                            letterSpacing = 3.sp,
+                            fontWeight = FontWeight.ExtraBold
+                        ),
+                        color = AxenVolt,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+                    )
+                }
+                Surface(
+                    color = AxenObsidian.copy(alpha = 0.72f),
+                    shape = RoundedCornerShape(999.dp)
+                ) {
+                    Text(
+                        text = "STRENGTH SYSTEM",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = Color.White.copy(alpha = 0.8f),
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp)
+                    )
+                }
+            }
+
+            // Bottom Editorial Hero Copy + Volt-Lime Google Sign-In CTA
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .widthIn(max = 560.dp)
+                    .widthIn(max = 560.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                // Brand Wordmark Header
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    Surface(
-                        color = MaterialTheme.colorScheme.primaryContainer,
-                        shape = RoundedCornerShape(10.dp),
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.45f))
-                    ) {
-                        Icon(
-                            imageVector = Icons.Filled.FitnessCenter,
-                            contentDescription = "Logo Axen",
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier
-                                .padding(8.dp)
-                                .size(22.dp)
-                        )
-                    }
-                    Column {
-                        Text(
-                            text = "AXEN",
-                            style = MaterialTheme.typography.titleLarge.copy(
-                                fontWeight = FontWeight.Bold,
-                                letterSpacing = 2.5.sp
-                            ),
-                            color = MaterialTheme.colorScheme.onBackground
-                        )
-                        Text(
-                            text = "SISTEM LATIHAN KEKUATAN",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(22.dp))
-
-                // Editorial Architectural Hero Card
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(196.dp)
-                        .clip(RoundedCornerShape(22.dp))
-                        .background(MaterialTheme.colorScheme.surface)
-                ) {
-                    Image(
-                        painter = painterResource(id = R.drawable.img_axen_hero_1797309804881),
-                        contentDescription = "Peralatan latihan kekuatan Axen",
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier.fillMaxSize()
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        text = "Your training.\nYour progress.\nYour mark.",
+                        style = MaterialTheme.typography.displaySmall,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = Color.White
                     )
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .background(
-                                Brush.horizontalGradient(
-                                    colors = listOf(
-                                        Color(0xF0070A12),
-                                        Color(0xB8070A12),
-                                        Color(0x22070A12)
-                                    )
-                                )
-                            )
-                    )
-                    Column(
-                        modifier = Modifier
-                            .align(Alignment.BottomStart)
-                            .padding(20.dp)
-                    ) {
-                        Text(
-                            text = "Latihan terencana.\nProgres terukur.",
-                            style = MaterialTheme.typography.headlineMedium,
-                            color = Color(0xFFF0F4F8)
-                        )
-                        Spacer(modifier = Modifier.height(6.dp))
-                        Text(
-                            text = "Your training. Your progress. Your mark.",
-                            style = MaterialTheme.typography.labelMedium.copy(fontFamily = JetBrainsMonoFamily),
-                            color = Color(0xFF00D9E8)
-                        )
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(24.dp))
-
-                Text(
-                    text = "Catat setiap set tanpa hambatan di gym, pantau rekor pribadi secara objektif, dan simpan seluruh riwayat latihan dengan aman di akun Anda.",
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-
-                Spacer(modifier = Modifier.height(20.dp))
-
-                // Core Value Pillars
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    AuthPillarRow(
-                        icon = Icons.Filled.Timer,
-                        title = "Pencatatan Sesi Cepat",
-                        subtitle = "Input beban, repetisi, dan timer istirahat dengan target sentuh besar."
-                    )
-                    AuthPillarRow(
-                        icon = Icons.Filled.Insights,
-                        title = "Riwayat & Rekor Terpisah",
-                        subtitle = "Beban terberat, repetisi terbanyak, dan estimasi 1RM tercatat jelas."
-                    )
-                    AuthPillarRow(
-                        icon = Icons.Filled.Lock,
-                        title = "Data Pribadi Terlindungi",
-                        subtitle = "Setiap catatan terikat ke akun Google Anda dengan isolasi akses ketat."
+                    Text(
+                        text = "Rencanakan program kekuatan, catat setiap set tanpa hambatan, dan pantau progres beban nyata Anda di satu tempat.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = Color.White.copy(alpha = 0.80f)
                     )
                 }
 
-                Spacer(modifier = Modifier.height(28.dp))
-
-                if (errorMessage != null) {
-                    Surface(
-                        color = MaterialTheme.colorScheme.errorContainer,
-                        shape = RoundedCornerShape(14.dp),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(bottom = 14.dp)
-                    ) {
-                        Text(
-                            text = errorMessage!!,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onErrorContainer,
-                            modifier = Modifier.padding(14.dp)
-                        )
-                    }
+                if (!errorMessage.isNullOrBlank()) {
+                    AxenErrorBanner(message = errorMessage!!)
                 }
 
                 Button(
@@ -253,10 +197,10 @@ fun AuthScreen(
                         )
                     },
                     enabled = !isSigningIn,
-                    shape = RoundedCornerShape(16.dp),
+                    shape = RoundedCornerShape(999.dp),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        contentColor = MaterialTheme.colorScheme.onPrimary
+                        containerColor = AxenVolt,
+                        contentColor = AxenOnVolt
                     ),
                     modifier = Modifier
                         .fillMaxWidth()
@@ -265,79 +209,43 @@ fun AuthScreen(
                 ) {
                     if (isSigningIn) {
                         CircularProgressIndicator(
-                            modifier = Modifier.size(22.dp),
-                            color = MaterialTheme.colorScheme.onPrimary,
-                            strokeWidth = 2.5.dp
-                        )
-                        Spacer(modifier = Modifier.width(12.dp))
-                        Text("Menghubungkan akun...", style = MaterialTheme.typography.labelLarge)
-                    } else {
-                        Icon(
-                            imageVector = Icons.Filled.CheckCircle,
-                            contentDescription = null,
-                            modifier = Modifier.size(20.dp)
+                            modifier = Modifier.size(20.dp),
+                            strokeWidth = 2.dp,
+                            color = AxenOnVolt
                         )
                         Spacer(modifier = Modifier.width(10.dp))
+                        Text("Menghubungkan akun...", fontWeight = FontWeight.Bold)
+                    } else {
                         Text(
                             text = "Masuk dengan Google",
-                            style = MaterialTheme.typography.labelLarge
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.ExtraBold
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                            contentDescription = null,
+                            modifier = Modifier.size(20.dp)
                         )
                     }
                 }
 
-                Spacer(modifier = Modifier.height(14.dp))
-
-                Text(
-                    text = "Dengan masuk, data rencana latihan dan sesi Anda disinkronkan secara pribadi melalui Firebase. Anda dapat menghapus seluruh data kapan saja melalui menu Profil.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun AuthPillarRow(
-    icon: ImageVector,
-    title: String,
-    subtitle: String
-) {
-    Surface(
-        color = MaterialTheme.colorScheme.surface,
-        shape = RoundedCornerShape(16.dp),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.65f)),
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Row(
-            modifier = Modifier.padding(14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(14.dp)
-        ) {
-            Surface(
-                color = MaterialTheme.colorScheme.primaryContainer,
-                shape = RoundedCornerShape(12.dp)
-            ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier
-                        .padding(10.dp)
-                        .size(20.dp)
-                )
-            }
-            Column {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.Lock,
+                        contentDescription = null,
+                        tint = AxenVolt,
+                        modifier = Modifier.size(14.dp)
+                    )
+                    Text(
+                        text = "Catatan latihan Anda tersimpan privat di akun Google Anda.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Color.White.copy(alpha = 0.68f)
+                    )
+                }
             }
         }
     }

@@ -2,37 +2,41 @@ package com.example.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// AXEN Dark Performance Palette (Obsidian Carbon + Electric Cyan)
-val AxenVoid = Color(0xFF070A12)
-val AxenSurface = Color(0xFF0E1420)
-val AxenSurfaceHigh = Color(0xFF161F30)
-val AxenSurfaceHighest = Color(0xFF1F2B40)
-val AxenBorder = Color(0xFF253248)
+// Reference 1 & 2 Unified Brand Palette — Electric Volt-Lime + Obsidian / Alabaster
+val AxenVolt = Color(0xFFE3F738)          // Signature Electric Volt-Lime CTA & Active Highlights
+val AxenVoltBright = Color(0xFFD9F73B)    // Vibrant Lime Chart & Badge Fill
+val AxenVoltCream = Color(0xFFF2F7C4)     // Pastel Lime-Cream Featured Editorial Card Surface
+val AxenVoltContainerDark = Color(0xFF2B3012)
+val AxenOnVolt = Color(0xFF0E0F11)        // Crisp Obsidian Ink on Volt-Lime
 
-val AxenCyan = Color(0xFF00D9E8)
-val AxenCyanDark = Color(0xFF0099A8)
-val AxenCyanContainer = Color(0xFF07343C)
-val AxenOnCyan = Color(0xFF03171B)
+// Coral-Orange Micro Progress & Active Effort Accent (from Reference 1)
+val AxenCoralProgress = Color(0xFFF05A37)
+val AxenCoralSoft = Color(0xFF3A1E18)
 
-val AxenTitanium = Color(0xFFF0F4F8)
-val AxenSlate = Color(0xFF94A3B8)
-val AxenSlateMuted = Color(0xFF64748B)
+// Dark Mode Surfaces (Reference 1: Pitch Obsidian + Layered Graphite)
+val AxenObsidian = Color(0xFF0C0D0F)      // Canvas Background
+val AxenGraphite = Color(0xFF18191C)      // Primary Card Surface
+val AxenGraphiteHigh = Color(0xFF23252A)  // Elevated Capsule / Control Surface
+val AxenGraphiteTop = Color(0xFF2E3138)   // Pill Hover / Subtle Fill
+val AxenBorderDark = Color(0xFF2C2F36)
 
-val AxenEmerald = Color(0xFF10B981)
-val AxenEmeraldContainer = Color(0xFF093629)
-val AxenAmber = Color(0xFFF59E0B)
-val AxenCoral = Color(0xFFEF4444)
-val AxenCoralContainer = Color(0xFF3E1418)
+val AxenInkWhite = Color(0xFFF7F8FA)      // Primary Light Text
+val AxenInkMuted = Color(0xFF9EA3AE)      // Secondary Neutral Slate
+val AxenInkSubtle = Color(0xFF6B707B)
 
-// AXEN Complete Light Theme Palette (Crisp Studio Slate + Deep Precision Cyan)
-val AxenLightBg = Color(0xFFF4F7FA)
+// Semantic Accents
+val AxenEmerald = Color(0xFF34D399)
+val AxenEmeraldContainer = Color(0xFF102A22)
+val AxenErrorDark = Color(0xFFFF6B6B)
+val AxenErrorContainerDark = Color(0xFF3A181B)
+
+// Light Mode Surfaces (Reference 2: Clean Alabaster + Crisp White + Volt-Lime + Pitch Ink)
+val AxenLightBg = Color(0xFFF5F6F3)
 val AxenLightSurface = Color(0xFFFFFFFF)
-val AxenLightSurfaceVariant = Color(0xFFE7EEF5)
-val AxenLightBorder = Color(0xFFCBD5E1)
-val AxenLightPrimary = Color(0xFF007A87)
-val AxenLightPrimaryContainer = Color(0xFFC8F3F7)
-val AxenLightOnPrimary = Color(0xFFFFFFFF)
-val AxenLightText = Color(0xFF0F172A)
-val AxenLightTextSecondary = Color(0xFF475569)
-val AxenLightEmerald = Color(0xFF059669)
-val AxenLightError = Color(0xFFDC2626)
+val AxenLightSurfaceVariant = Color(0xFFECEEE9)
+val AxenLightBorder = Color(0xFFE0E3DC)
+val AxenLightText = Color(0xFF121316)
+val AxenLightTextSecondary = Color(0xFF666B73)
+val AxenLightPrimaryContainer = Color(0xFFECF997)
+val AxenLightError = Color(0xFFD93838)
+val AxenLightErrorContainer = Color(0xFFFDECEC)

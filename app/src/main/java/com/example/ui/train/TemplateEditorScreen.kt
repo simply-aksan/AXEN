@@ -5,6 +5,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -32,8 +33,10 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -44,6 +47,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -51,13 +55,21 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.data.model.DayCode
 import com.example.data.model.ExerciseDefinition
 import com.example.data.model.TemplateExercise
 import com.example.data.model.WorkoutTemplate
+import com.example.ui.components.AxenAssets
+import com.example.ui.components.AxenPhoto
 import com.example.ui.components.AxenTagPill
+import com.example.ui.theme.AxenOnVolt
+import com.example.ui.theme.AxenVolt
+import com.example.ui.theme.JetBrainsMonoFamily
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -86,6 +98,11 @@ fun TemplateEditorScreen(
     }
     var showExercisePicker by remember { mutableStateOf(false) }
 
+    val chipColors = FilterChipDefaults.filterChipColors(
+        selectedContainerColor = AxenVolt,
+        selectedLabelColor = AxenOnVolt
+    )
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -97,7 +114,8 @@ fun TemplateEditorScreen(
             title = {
                 Text(
                     if (existingTemplate == null) "Buat Rencana Latihan" else "Ubah Rencana Latihan",
-                    style = MaterialTheme.typography.titleLarge
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold
                 )
             },
             navigationIcon = {
@@ -106,7 +124,7 @@ fun TemplateEditorScreen(
                 }
             },
             actions = {
-                TextButton(
+                Button(
                     onClick = {
                         onSave(
                             existingTemplate?.id,
@@ -117,9 +135,17 @@ fun TemplateEditorScreen(
                         )
                     },
                     enabled = !isSaving && name.trim().isNotEmpty(),
-                    modifier = Modifier.testTag("save_template_button")
+                    shape = RoundedCornerShape(999.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = AxenVolt,
+                        contentColor = AxenOnVolt
+                    ),
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
+                    modifier = Modifier
+                        .padding(end = 12.dp)
+                        .testTag("save_template_button")
                 ) {
-                    Text("Simpan")
+                    Text("Simpan", fontWeight = FontWeight.Bold)
                 }
             },
             colors = TopAppBarDefaults.topAppBarColors(
@@ -139,6 +165,7 @@ fun TemplateEditorScreen(
                     label = { Text("Nama rencana") },
                     placeholder = { Text("Contoh: Upper Body A") },
                     singleLine = true,
+                    shape = RoundedCornerShape(16.dp),
                     modifier = Modifier
                         .fillMaxWidth()
                         .testTag("template_name_input")
@@ -153,13 +180,18 @@ fun TemplateEditorScreen(
                     placeholder = { Text("Contoh: Fokus kekuatan tekan & tarik punggung") },
                     minLines = 2,
                     maxLines = 3,
+                    shape = RoundedCornerShape(16.dp),
                     modifier = Modifier.fillMaxWidth()
                 )
             }
 
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Jadwal hari (opsional)", style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        text = "Jadwal hari (opsional)",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
                     FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -175,6 +207,8 @@ fun TemplateEditorScreen(
                                         scheduledDays + day.code
                                     }
                                 },
+                                colors = chipColors,
+                                shape = RoundedCornerShape(999.dp),
                                 label = { Text(day.shortLabel) }
                             )
                         }
@@ -190,11 +224,12 @@ fun TemplateEditorScreen(
                 ) {
                     Text(
                         text = "Daftar Gerakan (${selectedExercises.size})",
-                        style = MaterialTheme.typography.titleMedium
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold
                     )
                     OutlinedButton(
                         onClick = { showExercisePicker = true },
-                        shape = RoundedCornerShape(12.dp),
+                        shape = RoundedCornerShape(999.dp),
                         modifier = Modifier.testTag("template_add_exercise_button")
                     ) {
                         Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -207,22 +242,32 @@ fun TemplateEditorScreen(
             itemsIndexed(selectedExercises, key = { idx, item -> "${item.exerciseId}_$idx" }) { index, ex ->
                 Surface(
                     color = MaterialTheme.colorScheme.surface,
-                    shape = RoundedCornerShape(16.dp),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.65f)),
+                    shape = RoundedCornerShape(22.dp),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.55f)),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(
                         modifier = Modifier.padding(14.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
+                            AxenPhoto(
+                                resId = AxenAssets.exerciseImage(ex.exerciseId, ex.muscleGroup),
+                                contentDescription = ex.exerciseName,
+                                modifier = Modifier
+                                    .size(56.dp)
+                                    .clip(RoundedCornerShape(14.dp))
+                            )
                             Text(
                                 text = ex.exerciseName,
                                 style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
                                 modifier = Modifier.weight(1f)
                             )
                             Row {
@@ -365,35 +410,49 @@ private fun CompactStepper(
 ) {
     Surface(
         color = MaterialTheme.colorScheme.surfaceVariant,
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(14.dp),
         modifier = modifier
     ) {
         Column(
-            modifier = Modifier.padding(8.dp),
+            modifier = Modifier.padding(horizontal = 6.dp, vertical = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(4.dp)
+            verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
-            Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text(
-                    text = "-",
-                    style = MaterialTheme.typography.titleMedium,
+                Box(
+                    contentAlignment = Alignment.Center,
                     modifier = Modifier
+                        .minimumInteractiveComponentSize()
+                        .clip(RoundedCornerShape(8.dp))
                         .clickable(onClick = onMinus)
-                        .padding(horizontal = 8.dp, vertical = 2.dp)
-                )
-                Text(valueText, style = MaterialTheme.typography.labelMedium)
+                        .padding(horizontal = 6.dp, vertical = 4.dp)
+                ) {
+                    Text("-", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                }
                 Text(
-                    text = "+",
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier
-                        .clickable(onClick = onPlus)
-                        .padding(horizontal = 8.dp, vertical = 2.dp)
+                    text = valueText,
+                    style = MaterialTheme.typography.labelMedium.copy(fontFamily = JetBrainsMonoFamily),
+                    fontWeight = FontWeight.Bold
                 )
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier
+                        .minimumInteractiveComponentSize()
+                        .clip(RoundedCornerShape(8.dp))
+                        .clickable(onClick = onPlus)
+                        .padding(horizontal = 6.dp, vertical = 4.dp)
+                ) {
+                    Text("+", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                }
             }
         }
     }
@@ -418,12 +477,19 @@ fun ExercisePickerDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Pilih Gerakan") },
+        shape = RoundedCornerShape(26.dp),
+        title = {
+            Text(
+                text = "Pilih Gerakan",
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold
+            )
+        },
         text = {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(420.dp),
+                    .height(440.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 OutlinedTextField(
@@ -432,6 +498,7 @@ fun ExercisePickerDialog(
                     placeholder = { Text("Cari nama gerakan...") },
                     leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
                     singleLine = true,
+                    shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.fillMaxWidth()
                 )
                 LazyColumn(
@@ -441,19 +508,39 @@ fun ExercisePickerDialog(
                     items(filtered, key = { it.id }) { ex ->
                         Surface(
                             color = MaterialTheme.colorScheme.surfaceVariant,
-                            shape = RoundedCornerShape(12.dp),
+                            shape = RoundedCornerShape(16.dp),
                             modifier = Modifier
                                 .fillMaxWidth()
+                                .clip(RoundedCornerShape(16.dp))
                                 .clickable { onSelect(ex) }
                         ) {
-                            Column(
-                                modifier = Modifier.padding(12.dp),
-                                verticalArrangement = Arrangement.spacedBy(4.dp)
+                            Row(
+                                modifier = Modifier.padding(10.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp)
                             ) {
-                                Text(ex.name, style = MaterialTheme.typography.titleSmall)
-                                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                    AxenTagPill(text = ex.muscleEnum.labelId)
-                                    AxenTagPill(text = ex.equipmentEnum.labelId)
+                                AxenPhoto(
+                                    resId = AxenAssets.exerciseImage(ex.id, ex.primaryMuscle),
+                                    contentDescription = ex.name,
+                                    modifier = Modifier
+                                        .size(52.dp)
+                                        .clip(RoundedCornerShape(12.dp))
+                                )
+                                Column(
+                                    modifier = Modifier.weight(1f),
+                                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                                ) {
+                                    Text(
+                                        text = ex.name,
+                                        style = MaterialTheme.typography.titleSmall,
+                                        fontWeight = FontWeight.SemiBold,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                        AxenTagPill(text = ex.muscleEnum.labelId)
+                                        AxenTagPill(text = ex.equipmentEnum.labelId)
+                                    }
                                 }
                             }
                         }

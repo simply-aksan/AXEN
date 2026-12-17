@@ -1,8 +1,10 @@
 package com.example.ui
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -14,10 +16,13 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.FitnessCenter
@@ -37,16 +42,16 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -56,9 +61,14 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.credentials.CredentialManager
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -69,11 +79,19 @@ import com.example.data.model.WeightUnit
 import com.example.data.model.WorkoutSession
 import com.example.data.model.WorkoutTemplate
 import com.example.ui.ai.AiLabScreen
+import com.example.ui.components.AxenAssets
 import com.example.ui.components.AxenErrorBanner
+import com.example.ui.components.AxenPhoto
 import com.example.ui.home.BerandaScreen
 import com.example.ui.onboarding.OnboardingScreen
 import com.example.ui.profile.ProfilScreen
 import com.example.ui.progress.ProgresScreen
+import com.example.ui.theme.AxenCoralProgress
+import com.example.ui.theme.AxenGraphite
+import com.example.ui.theme.AxenInkWhite
+import com.example.ui.theme.AxenObsidian
+import com.example.ui.theme.AxenOnVolt
+import com.example.ui.theme.AxenVolt
 import com.example.ui.train.LatihanScreen
 import com.example.ui.train.TemplateEditorScreen
 import com.example.ui.workout.MulaiWorkoutTabScreen
@@ -168,7 +186,7 @@ fun AuthenticatedAxenApp(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    CircularProgressIndicator()
+                    CircularProgressIndicator(color = AxenVolt)
                     Text(
                         text = "Memuat data latihan AXEN...",
                         style = MaterialTheme.typography.bodyMedium,
@@ -302,31 +320,16 @@ fun AuthenticatedAxenApp(
         val useRail = maxWidth >= 600.dp
 
         Scaffold(
+            containerColor = MaterialTheme.colorScheme.background,
             contentWindowInsets = WindowInsets.safeDrawing,
             snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
             bottomBar = {
                 if (!useRail) {
-                    NavigationBar(
-                        containerColor = MaterialTheme.colorScheme.surface,
-                        tonalElevation = 0.dp
-                    ) {
-                        AxenTab.entries.forEach { tab ->
-                            val selected = currentTab == tab
-                            NavigationBarItem(
-                                selected = selected,
-                                onClick = { currentTab = tab },
-                                icon = {
-                                    TabIconWithActiveBadge(
-                                        tab = tab,
-                                        selected = selected,
-                                        hasActiveWorkout = activeWorkout != null
-                                    )
-                                },
-                                label = { Text(tab.label, style = MaterialTheme.typography.labelSmall) },
-                                modifier = Modifier.testTag("nav_tab_${tab.route}")
-                            )
-                        }
-                    }
+                    FloatingPillBottomBar(
+                        currentTab = currentTab,
+                        hasActiveWorkout = activeWorkout != null,
+                        onSelectTab = { currentTab = it }
+                    )
                 }
             }
         ) { innerPadding ->
@@ -340,17 +343,25 @@ fun AuthenticatedAxenApp(
                         containerColor = MaterialTheme.colorScheme.surface,
                         modifier = Modifier.fillMaxHeight()
                     ) {
-                        Spacer(modifier = Modifier.height(12.dp))
+                        Spacer(modifier = Modifier.height(14.dp))
                         AxenTab.entries.forEach { tab ->
                             val selected = currentTab == tab
                             NavigationRailItem(
                                 selected = selected,
                                 onClick = { currentTab = tab },
+                                colors = NavigationRailItemDefaults.colors(
+                                    selectedIconColor = AxenOnVolt,
+                                    selectedTextColor = MaterialTheme.colorScheme.onBackground,
+                                    indicatorColor = AxenVolt,
+                                    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
+                                ),
                                 icon = {
                                     TabIconWithActiveBadge(
                                         tab = tab,
                                         selected = selected,
-                                        hasActiveWorkout = activeWorkout != null
+                                        hasActiveWorkout = activeWorkout != null,
+                                        tint = if (selected) AxenOnVolt else MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 },
                                 label = { Text(tab.label, style = MaterialTheme.typography.labelSmall) },
@@ -504,33 +515,62 @@ fun AuthenticatedAxenApp(
     inspectedHomeSession?.let { session ->
         AlertDialog(
             onDismissRequest = { inspectedHomeSession = null },
-            title = { Text(session.title) },
+            shape = RoundedCornerShape(26.dp),
+            title = {
+                Text(
+                    text = session.title,
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold
+                )
+            },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(
                         text = "${session.completedSetsCount} set selesai  •  Volume ${StrengthMath.formatVolume(session.totalVolumeKg, unit)}  •  Durasi ${StrengthMath.formatDuration(session.durationSeconds)}",
-                        style = MaterialTheme.typography.bodySmall,
+                        style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.primary
                     )
                     HorizontalDivider()
-                    session.exercises.take(6).forEach { ex ->
+                    session.exercises.take(5).forEach { ex ->
                         val done = ex.sets.filter { it.completed }
-                        Text(
-                            text = "${ex.exerciseName}: ${done.size} set",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            AxenPhoto(
+                                resId = AxenAssets.exerciseImage(ex.exerciseId, ex.muscleGroup),
+                                contentDescription = ex.exerciseName,
+                                modifier = Modifier
+                                    .size(38.dp)
+                                    .clip(RoundedCornerShape(10.dp))
+                            )
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = ex.exerciseName,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    fontWeight = FontWeight.Medium,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                Text(
+                                    text = "${done.size} set selesai",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
                     }
                     if (session.notes.isNotBlank()) {
                         Surface(
                             color = MaterialTheme.colorScheme.surfaceVariant,
-                            shape = RoundedCornerShape(10.dp),
+                            shape = RoundedCornerShape(14.dp),
                             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.4f))
                         ) {
                             Text(
                                 text = session.notes,
                                 style = MaterialTheme.typography.bodySmall,
-                                modifier = Modifier.padding(10.dp)
+                                modifier = Modifier.padding(12.dp)
                             )
                         }
                     }
@@ -543,7 +583,7 @@ fun AuthenticatedAxenApp(
                         currentTab = AxenTab.PROGRES
                     }
                 ) {
-                    Text("Lihat di Progres")
+                    Text("Lihat di Progres", fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
@@ -555,25 +595,136 @@ fun AuthenticatedAxenApp(
     }
 }
 
+/**
+ * Floating rounded pill bottom navigation dock inspired by Reference 1 (Dark capsule with crisp
+ * active pill) and Reference 2 (Clean white pill with Volt-Lime active pill).
+ */
+@Composable
+private fun FloatingPillBottomBar(
+    currentTab: AxenTab,
+    hasActiveWorkout: Boolean,
+    onSelectTab: (AxenTab) -> Unit
+) {
+    val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    val dockContainer = if (isDark) AxenGraphite else Color.White
+    val dockBorder = if (isDark) Color.White.copy(alpha = 0.08f) else MaterialTheme.colorScheme.outline.copy(alpha = 0.6f)
+
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.background.copy(alpha = 0.92f))
+            .navigationBarsPadding()
+            .padding(horizontal = 14.dp, vertical = 10.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Surface(
+            color = dockContainer,
+            shape = RoundedCornerShape(999.dp),
+            shadowElevation = if (isDark) 8.dp else 10.dp,
+            border = BorderStroke(1.dp, dockBorder),
+            modifier = Modifier
+                .fillMaxWidth()
+                .widthIn(max = 520.dp)
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 6.dp, vertical = 6.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                AxenTab.entries.forEach { tab ->
+                    val selected = currentTab == tab
+                    val pillBg by animateColorAsState(
+                        targetValue = when {
+                            selected && isDark -> AxenInkWhite
+                            selected && !isDark -> AxenVolt
+                            else -> Color.Transparent
+                        },
+                        label = "nav_pill_bg_${tab.route}"
+                    )
+                    val contentTint by animateColorAsState(
+                        targetValue = when {
+                            selected -> AxenObsidian
+                            isDark -> AxenInkWhite.copy(alpha = 0.65f)
+                            else -> AxenObsidian.copy(alpha = 0.6f)
+                        },
+                        label = "nav_pill_tint_${tab.route}"
+                    )
+
+                    Surface(
+                        color = pillBg,
+                        shape = RoundedCornerShape(999.dp),
+                        modifier = Modifier
+                            .minimumInteractiveComponentSize()
+                            .height(48.dp)
+                            .clip(RoundedCornerShape(999.dp))
+                            .clickable { onSelectTab(tab) }
+                            .testTag("nav_tab_${tab.route}")
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(
+                                horizontal = if (selected) 14.dp else 12.dp,
+                                vertical = 8.dp
+                            ),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.Center
+                        ) {
+                            TabIconWithActiveBadge(
+                                tab = tab,
+                                selected = selected,
+                                hasActiveWorkout = hasActiveWorkout,
+                                tint = contentTint
+                            )
+                            if (selected) {
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text(
+                                    text = tab.label,
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = contentTint,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
 @Composable
 private fun TabIconWithActiveBadge(
     tab: AxenTab,
     selected: Boolean,
-    hasActiveWorkout: Boolean
+    hasActiveWorkout: Boolean,
+    tint: Color
 ) {
     val icon = if (selected) tab.selectedIcon else tab.unselectedIcon
     if (tab == AxenTab.MULAI && hasActiveWorkout) {
         BadgedBox(
             badge = {
                 Badge(
-                    containerColor = MaterialTheme.colorScheme.primary,
+                    containerColor = AxenCoralProgress,
                     modifier = Modifier.size(8.dp)
                 )
             }
         ) {
-            Icon(imageVector = icon, contentDescription = tab.label)
+            Icon(
+                imageVector = icon,
+                contentDescription = tab.label,
+                tint = tint,
+                modifier = Modifier.size(22.dp)
+            )
         }
     } else {
-        Icon(imageVector = icon, contentDescription = tab.label)
+        Icon(
+            imageVector = icon,
+            contentDescription = tab.label,
+            tint = tint,
+            modifier = Modifier.size(22.dp)
+        )
     }
 }
